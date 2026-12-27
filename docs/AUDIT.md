@@ -12,6 +12,16 @@
   - src/main.js (3: pauseBuild, lvlCards, chestItems)
 - Выяснено: правило aislop `security/innerhtml` очистки не флагует — счётчик 20 не двигается, это нормально. Реальная польза: не используем innerHTML там, где он не нужен вовсе.
 
+## 2026-12-27 — срез 3: module-cycle combat↔run разорван
+
+- Причина цикла: run/director.js и run/progression.js импортировали note() из
+  combat/effects.js, а combat/world.js — шесть функций из run/*.
+- Разрез: combat/effects.js целиком (burst/dmgNum/note — тонкие публикаторы над
+  state-массивами parts/dmgNums/notes, зависимость только от core) перенесён в
+  **src/core/fx.js**; импортёры обновлены, effects.js удалён.
+- deslop: 4 → 3 ошибки (module-cycle resolved). build/lint/prettier — чисто.
+- Осталось: shallow core (17/22), shallow run (19/23), wide render/agents (18 файлов).
+
 ## 2026-12-27 — срез 2: все error-находки aislop обнулены
 
 - **innerHTML (20 мест) → DOM-сборка.** Хелпер `el(tag, cls, text)` в src/core/utils.js
