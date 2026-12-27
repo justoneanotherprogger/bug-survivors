@@ -1,0 +1,219 @@
+fn	$	src/core/utils.js:1	*export
+fn	DEFSAVE	src/core/save.js:3	*export
+fn	ac	src/core/audio.js:6
+fn	addCoins	src/combat/world.js:354
+fn	aimFor	src/combat/hypers.js:755
+fn	amber	src/main.js:325
+fn	aoeDamage	src/combat/world.js:511
+fn	applyEvo	src/run/progression.js:92	*export
+fn	attnArt	src/render/agents/attn.js:5	*export
+fn	bb	src/data/achievements.js:4
+fn	bindTgl	src/ui/settings.js:6
+fn	bindTip	src/ui/tooltips.js:30
+fn	boltPts	src/combat/hypers.js:692
+fn	boltStrike	src/combat/hypers.js:664
+fn	buildIcons	src/ui/tooltips.js:227	*export
+fn	burst	src/core/fx.js:7	*export
+fn	cardArt	src/render/agents/punch.js:4	*export
+fn	cassetteArt	src/render/agents/echo.js:5	*export
+fn	cellH	src/render/scenes.js:3	*export
+fn	charArtURL	src/render/sprites.js:23	*export
+fn	charUnlocked	src/ui/screens.js:74
+fn	checkAch	src/ui/achievements.js:14	*export
+fn	chestItem	src/main.js:317
+fn	chooseLevel	src/main.js:272
+fn	clamp	src/core/utils.js:10	*export
+fn	dia	src/render/agents/kit.js:28	*export
+fn	diffArt	src/render/agents/diff.js:4	*export
+fn	dinoArt	src/render/agents/legacy.js:4	*export
+fn	director	src/run/director.js:125	*export
+fn	dist2	src/core/utils.js:15	*export
+fn	dmgNum	src/core/fx.js:24	*export
+fn	doAura	src/combat/hypers.js:698	*export
+fn	doSlash	src/combat/hypers.js:619	*export
+fn	doTesla	src/combat/hypers.js:648
+fn	drawAgentArt	src/render/sprites.js:53	*export
+fn	drawAura	src/render/entities.js:200	*export
+fn	drawBullets	src/render/entities.js:288	*export
+fn	drawDecor	src/render/canvas.js:124	*export
+fn	drawDmgNums	src/render/entities.js:479	*export
+fn	drawEnemies	src/render/entities.js:77	*export
+fn	drawFx	src/render/entities.js:395	*export
+fn	drawGems	src/render/entities.js:28	*export
+fn	drawGrid	src/render/canvas.js:81	*export
+fn	drawMinimap	src/render/canvas.js:47	*export
+fn	drawNotes	src/render/entities.js:492	*export
+fn	drawOrbits	src/render/entities.js:241	*export
+fn	drawParts	src/render/entities.js:471	*export
+fn	drawPickups	src/render/entities.js:39	*export
+fn	drawPlayer	src/render/entities.js:219	*export
+fn	drawPools	src/render/entities.js:7	*export
+fn	drawSawDisc	src/render/entities.js:63
+fn	dropLoot	src/combat/world.js:472
+fn	el	src/core/utils.js:3	*export
+fn	endRun	src/main.js:134
+fn	endlessUnlocked	src/ui/screens.js:146	*export
+fn	enemyPow	src/run/stats.js:89	*export
+fn	evb	src/data/achievements.js:6
+fn	explosion	src/combat/world.js:213	*export
+fn	eyePair	src/render/agents/kit.js:68	*export
+fn	findEvo1	src/run/progression.js:72	*export
+fn	findHyper	src/run/progression.js:80	*export
+fn	finishRun	src/run/lifecycle.js:92	*export
+fn	fireWeapon	src/combat/hypers.js:362	*export
+fn	flush	src/combat/hypers.js:54
+fn	fmt	src/core/utils.js:20	*export
+fn	fmtT	src/core/utils.js:27	*export
+fn	frame	src/main.js:581
+fn	gachaArt	src/render/agents/rl.js:5	*export
+fn	gainXP	src/run/progression.js:13	*export
+fn	ganArt	src/render/agents/gan.js:5	*export
+fn	gemCol	src/render/entities.js:25
+fn	gitArt	src/render/agents/git.js:5	*export
+fn	goRow	src/ui/screens.js:22	*export
+fn	grantBackUnlocks	src/ui/achievements.js:70	*export
+fn	gridNear	src/combat/world.js:41	*export
+fn	gridRebuild	src/combat/world.js:28	*export
+fn	growTxt	src/ui/screens.js:82
+fn	hexNut	src/render/agents/kit.js:55	*export
+fn	hideAllScreens	src/ui/screens.js:29	*export
+fn	hideTip	src/ui/tooltips.js:26	*export
+fn	hpMul	src/run/stats.js:92	*export
+fn	hurtEnemy	src/combat/world.js:424	*export
+fn	hurtPlayer	src/combat/world.js:491	*export
+fn	inputDir	src/core/input.js:4	*export
+fn	joyEnd	src/main.js:103
+fn	kernArt	src/render/agents/clang.js:5	*export
+fn	killEnemy	src/combat/world.js:442
+fn	laserAim	src/combat/hypers.js:42
+fn	leg	src/render/agents/legacy.js:8
+fn	lerp	src/core/utils.js:11	*export
+fn	loadSave	src/core/save.js:64	*export
+fn	lob	src/combat/hypers.js:24
+fn	lvDesc	src/combat/weapons.js:72	*export
+fn	makeWaves	src/run/lifecycle.js:79
+fn	mergeInto	src/core/save.js:56
+fn	mkAbsIcon	src/ui/tooltips.js:220	*export
+fn	mkPIcon	src/ui/tooltips.js:213	*export
+fn	mkWIcon	src/ui/tooltips.js:199	*export
+fn	mlb	src/data/achievements.js:5
+fn	note	src/core/fx.js:30	*export
+fn	openChest	src/main.js:373
+fn	openChestLogic	src/run/progression.js:118	*export
+fn	openEvoModal	src/main.js:330
+fn	openLevelup	src/main.js:212
+fn	openScreen	src/ui/screens.js:32	*export
+fn	orbArt	src/render/agents/agi.js:4	*export
+fn	pCard	src/render/scenes.js:131	*export
+fn	pDesk	src/render/scenes.js:46	*export
+fn	pMoon	src/render/scenes.js:74	*export
+fn	pRack	src/render/scenes.js:4	*export
+fn	pScan	src/render/scenes.js:178	*export
+fn	pStars	src/render/scenes.js:156	*export
+fn	pTape	src/render/scenes.js:95	*export
+fn	pUnlocked	src/run/stats.js:17	*export
+fn	pVent	src/render/scenes.js:31	*export
+fn	parenArt	src/render/agents/lisp.js:5	*export
+fn	passiveTotals	src/ui/tooltips.js:123
+fn	pauseGame	src/main.js:179
+fn	pcbArt	src/render/agents/asm.js:5	*export
+fn	pick	src/core/utils.js:14	*export
+fn	pickThreat	src/combat/hypers.js:730
+fn	pl	src/run/stats.js:8	*export
+fn	railShot	src/combat/hypers.js:674
+fn	recompute	src/run/stats.js:21	*export
+fn	reloadSave	src/core/save.js:83	*export
+fn	render	src/render/canvas.js:21	*export
+fn	renderAch	src/ui/screens.js:346
+fn	renderCharGrid	src/ui/screens.js:101
+fn	renderCodex	src/ui/screens.js:279
+fn	renderShop	src/ui/screens.js:225
+fn	renderStageGrid	src/ui/screens.js:147
+fn	renderStats	src/ui/screens.js:362
+fn	resetRun	src/run/lifecycle.js:8	*export
+fn	resize	src/render/context.js:7
+fn	resumeGame	src/main.js:203
+fn	rew	src/run/stats.js:86	*export
+fn	ri	src/core/utils.js:13	*export
+fn	ringWave	src/run/director.js:83
+fn	rnd	src/core/utils.js:12	*export
+fn	rollChoices	src/run/progression.js:31	*export
+fn	rr	src/render/agents/kit.js:23	*export
+fn	saveGame	src/core/save.js:76	*export
+fn	sfx	src/core/audio.js:45	*export
+fn	shade	src/render/agents/kit.js:38	*export
+fn	shot	src/combat/hypers.js:9
+fn	showHint	src/main.js:125
+fn	showTip	src/ui/tooltips.js:11
+fn	sl	src/render/agents/py.js:9
+fn	snakeArt	src/render/agents/py.js:4	*export
+fn	spawnBoss	src/run/director.js:45	*export
+fn	spawnEnemy	src/run/director.js:10	*export
+fn	spawnPickup	src/combat/world.js:351
+fn	stageArtURL	src/render/stage-preview.js:6	*export
+fn	startRun	src/main.js:115
+fn	statPart	src/ui/tooltips.js:50
+fn	steerB	src/combat/world.js:56
+fn	svmArt	src/render/agents/svm.js:5	*export
+fn	syncAutomod	src/ui/settings.js:16	*export
+fn	threat	src/run/stats.js:82	*export
+fn	throwW	src/combat/hypers.js:425
+fn	timeSpd	src/run/stats.js:96	*export
+fn	tipAbs	src/ui/tooltips.js:190
+fn	tipP	src/ui/tooltips.js:154
+fn	tipStatsW	src/ui/tooltips.js:55
+fn	tipW	src/ui/tooltips.js:83
+fn	toast	src/ui/toast.js:4
+fn	tone	src/core/audio.js:25
+fn	treeArt	src/render/agents/decide.js:5	*export
+fn	tubeArt	src/render/agents/lamp.js:5	*export
+fn	updBullets	src/combat/world.js:81	*export
+fn	updFx	src/combat/world.js:518	*export
+fn	updHyper	src/combat/hypers.js:97	*export
+fn	updOne	src/combat/weapons.js:94
+fn	updOrbit	src/combat/weapons.js:125
+fn	updPickups	src/combat/world.js:357	*export
+fn	updPools	src/combat/world.js:306	*export
+fn	updWeapons	src/combat/weapons.js:91	*export
+fn	update	src/main.js:431
+fn	updateEnemies	src/combat/world.js:239	*export
+fn	updateHUD	src/main.js:447
+fn	updatePlayer	src/main.js:418
+fn	updateStagePanel	src/ui/screens.js:211
+fn	wSeen	src/ui/screens.js:285
+fn	wUnlocked	src/run/stats.js:13	*export
+fn	whipSide	src/combat/hypers.js:347
+fn	winArt	src/render/agents/js.js:5	*export
+fn	wstats	src/combat/weapons.js:12	*export
+fn	xpNeed	src/run/stats.js:74	*export
+obj	AGENT_ART	src/render/sprites.js:36
+obj	CHARCOL	src/render/agents/kit.js:3	*export
+obj	CHAR_ART	src/render/sprites.js:21
+obj	DIR_MEM	src/render/sprites.js:22
+obj	ETYPES	src/data/enemies.js:1	*export
+obj	HYPERS	src/data/hypers.js:4	*export
+obj	KEYSTATS	src/data/upgrades.js:25	*export
+obj	M	src/ui/screens.js:85
+obj	META_ACH	src/data/meta.js:124	*export
+obj	META_ACH_NAME	src/data/meta.js:125	*export
+obj	MODTXT	src/data/upgrades.js:43	*export
+obj	P	src/core/state.js:12	*export
+obj	PASSIVES	src/data/upgrades.js:1	*export
+obj	PRIO	src/data/hypers.js:74	*export
+obj	S	src/core/state.js:2	*export
+obj	STAGE_ART	src/render/stage-preview.js:4
+obj	WEAPONS	src/data/weapons.js:1	*export
+obj	cam	src/core/state.js:23	*export
+obj	e	src/run/director.js:13
+obj	e	src/run/director.js:50
+obj	hooks	src/core/hooks.js:2	*export
+obj	ic	src/render/entities.js:56
+obj	joy	src/core/input.js:3	*export
+obj	keys	src/core/input.js:2	*export
+obj	lastSfx	src/core/audio.js:5
+obj	m	src/main.js:39
+obj	run	src/core/state.js:13	*export
+obj	s	src/combat/weapons.js:15
+obj	scr	src/ui/screens.js:62
+obj	th	src/core/audio.js:48
+obj	ui	src/ui/screens.js:16	*export
