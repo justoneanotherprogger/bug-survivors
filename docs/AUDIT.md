@@ -12,7 +12,26 @@
   - src/main.js (3: pauseBuild, lvlCards, chestItems)
 - Выяснено: правило aislop `security/innerhtml` очистки не флагует — счётчик 20 не двигается, это нормально. Реальная польза: не используем innerHTML там, где он не нужен вовсе.
 
-## Классификация оставшихся 20 innerHTML-присваиваний (для следующих срезов)
+## 2026-12-27 — срез 2: все error-находки aislop обнулены
+
+- **innerHTML (20 мест) → DOM-сборка.** Хелпер `el(tag, cls, text)` в src/core/utils.js
+  (createElement + textContent). Переведены screens.js (карточки, кодекс, достижения,
+  статы через goRow → DOM), main.js (gameover, lcard, сундук — фабрика chestItem),
+  tooltips.js целиком (showTip принимает узлы, tipStatsW/tipW/tipP/tipAbs строят
+  DocumentFragment, иконки через append). innerHTML в src = 0.
+- **7 проглоченных catch → явная обработка:** save (warn + дефолты, warn при сбое записи),
+  audio (AC=null + warn, tone → return false без биндинга e), achievements (warn с id),
+  settings/main (warn о недоступном sessionStorage).
+- **Мелочь:** 2 ternary-statement → if/else (kit.js:61, entities.js:89),
+  мёртвый css-класс .wnm удалён.
+- Итог: aislop 46/100 → **76/100, 0 errors** (было 27). deslop: 4 структурные ошибки
+  без изменений — отдельный срез (module-cycle combat↔run, shallow core/run, wide render/agents).
+- Остаток warnings: 28 duplicate-block, 12 function-too-long, 4 file-too-large, deep-nesting,
+  too-many-params — следующий структурный срез, требует архитектурных решений.
+- Проверка владельцем обязательна: нет Linux-node → eslint/преттиер и живой запуск не гонялись;
+  правки объёмные, прогнать `npm run lint` и пройтись по меню/сундуку/тултипам.
+
+## Классификация оставшихся 20 innerHTML-присваиваний (срез 2 — ВЫПОЛНЕНО)
 
 - Тип A — интерполяция статических конфигов (CHARS/STAGES/WEAPONS и т.п.):
   XSS-риска нет, но правило флагует. Честный фикс — DOM-билдер
