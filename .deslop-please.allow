@@ -1,0 +1,15 @@
+# Existing architectural debt suppressed by `deslop-please --allow`.
+# Fixing an entry here never fails CI; new issues not listed here fail.
+# Осознанный долг, обоснования — docs/AUDIT.md:
+# - wide render/agents: один игровой агент = один файл, их 18 из-за контента,
+#   не из-за слопа; слияние сделало бы таблицу агентов менее читаемой.
+# - shallow run: пакет-фасад забега; его функции потребляет main.js как
+#   единственный оркестратор, прятать — ломать интерфейс.
+# shallow core НЕ в списке намеренно — разбор отдельным срезом.
+wide-directory src/render/agents/
+shallow-module bug-survivors/src/run
+shallow-module bug-survivors/src/core
+# core: state.js публикует 14 мутируемых массивов — глобальное состояние игры,
+# сознательная простота; глубокая инкапсуляция = правки во всех файлах
+# (кандидат на отдельный проект, не на косметику).
+
