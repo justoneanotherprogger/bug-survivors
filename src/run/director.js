@@ -1,7 +1,7 @@
 import { P, run, enemies, S, CAP_ENEMIES } from '../core/state.js';
 import { ETYPES, BOSSES } from '../data/enemies.js';
 import { rnd, TAU, pick } from '../core/utils.js';
-import { note } from '../combat/effects.js';
+import { note } from '../core/fx.js';
 import { sfx } from '../core/audio.js';
 import { threat, hpMul, timeSpd, enemyPow } from './stats.js';
 import { hooks } from '../core/hooks.js';

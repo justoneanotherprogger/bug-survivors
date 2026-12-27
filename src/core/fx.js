@@ -1,7 +1,9 @@
-import { parts, dmgNums, notes } from '../core/state.js';
-import { rnd, TAU } from '../core/utils.js';
+import { parts, dmgNums, notes } from './state.js';
+import { rnd, TAU } from './utils.js';
 
 /* ================= FX / PARTICLES ================= */
+/* публикаторы визуальных эффектов над state-массивами; живут в core,
+   чтобы combat и run ссылались сюда и не циклились между собой */
 export function burst(x, y, col, n) {
   for (let i = 0; i < n; i++) {
     const a = rnd(TAU),

@@ -1,0 +1,41 @@
+index.html -> js:src/main.js, css:src/styles/base.css, css:src/styles/cards.css, css:src/styles/hud.css, css:src/styles/mobile.css
+src/combat/effects.js -> src/core/state.js, src/core/utils.js
+src/combat/hypers.js -> src/core/state.js, src/core/utils.js, src/core/audio.js, src/combat/world.js, src/data/hypers.js
+src/combat/weapons.js -> src/core/state.js, src/data/weapons.js, src/data/upgrades.js, src/core/utils.js, src/combat/world.js, src/combat/hypers.js
+src/combat/world.js -> src/core/state.js, src/core/save.js, src/core/utils.js, src/core/audio.js, src/combat/effects.js, src/run/stats.js, src/run/progression.js, src/run/director.js, src/core/hooks.js
+src/core/audio.js -> src/core/save.js
+src/data/achievements.js -> src/core/save.js, src/data/weapons.js
+src/main.js -> src/core/utils.js, src/core/save.js, src/core/state.js, src/core/audio.js, src/core/input.js, src/data/weapons.js, src/data/upgrades.js, src/data/hypers.js, src/run/stats.js, src/run/lifecycle.js, src/core/hooks.js, src/run/progression.js, src/run/director.js, src/combat/weapons.js, src/combat/world.js, src/render/canvas.js, src/ui/toast.js, src/ui/achievements.js, src/ui/tooltips.js, src/ui/screens.js, src/ui/settings.js
+src/render/agents/agi.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/asm.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/attn.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/clang.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/decide.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/diff.js -> src/core/utils.js
+src/render/agents/echo.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/gan.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/git.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/js.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/kit.js -> src/core/utils.js
+src/render/agents/lamp.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/legacy.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/lisp.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/punch.js -> src/render/agents/kit.js
+src/render/agents/py.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/rl.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/agents/svm.js -> src/core/utils.js, src/render/agents/kit.js
+src/render/canvas.js -> src/core/state.js, src/core/save.js, src/core/utils.js, src/render/context.js, src/render/scenes.js, src/render/entities.js
+src/render/context.js -> src/core/utils.js, src/core/state.js
+src/render/entities.js -> src/core/state.js, src/core/utils.js, src/core/input.js, src/render/context.js, src/render/sprites.js
+src/render/scenes.js -> src/core/utils.js
+src/render/sprites.js -> src/render/agents/punch.js, src/render/agents/lamp.js, src/render/agents/asm.js, src/render/agents/lisp.js, src/render/agents/clang.js, src/render/agents/decide.js, src/render/agents/js.js, src/render/agents/svm.js, src/render/agents/echo.js, src/render/agents/git.js, src/render/agents/rl.js, src/render/agents/gan.js, src/render/agents/attn.js, src/render/agents/diff.js, src/render/agents/legacy.js, src/render/agents/py.js, src/render/agents/agi.js, src/render/stage-preview.js
+src/render/stage-preview.js -> src/data/stages.js, src/render/scenes.js
+src/run/director.js -> src/core/state.js, src/data/enemies.js, src/core/utils.js, src/combat/effects.js, src/core/audio.js, src/run/stats.js, src/core/hooks.js
+src/run/lifecycle.js -> src/core/state.js, src/core/save.js, src/data/chars.js, src/data/stages.js, src/run/stats.js
+src/run/progression.js -> src/core/state.js, src/core/save.js, src/data/weapons.js, src/data/upgrades.js, src/data/hypers.js, src/run/stats.js, src/combat/effects.js, src/core/audio.js, src/core/utils.js, src/core/hooks.js
+src/run/stats.js -> src/core/state.js, src/core/save.js, src/data/chars.js, src/data/weapons.js, src/data/upgrades.js
+src/ui/achievements.js -> src/core/save.js, src/core/audio.js, src/data/achievements.js, src/data/chars.js, src/data/stages.js, src/data/weapons.js, src/data/upgrades.js, src/data/meta.js, src/ui/toast.js
+src/ui/screens.js -> src/core/utils.js, src/core/state.js, src/core/save.js, src/core/audio.js, src/data/chars.js, src/data/stages.js, src/data/weapons.js, src/data/upgrades.js, src/data/hypers.js, src/data/meta.js, src/data/achievements.js, src/run/stats.js, src/render/sprites.js, src/ui/toast.js
+src/ui/settings.js -> src/core/utils.js, src/core/save.js, src/core/audio.js
+src/ui/toast.js -> src/core/utils.js
+src/ui/tooltips.js -> src/core/utils.js, src/core/state.js, src/data/weapons.js, src/data/upgrades.js, src/data/hypers.js, src/run/stats.js, src/combat/weapons.js

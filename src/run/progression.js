@@ -4,7 +4,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { PASSIVES } from '../data/upgrades.js';
 import { HYPERS } from '../data/hypers.js';
 import { xpNeed, recompute, pl, wUnlocked, pUnlocked } from './stats.js';
-import { note } from '../combat/effects.js';
+import { note } from '../core/fx.js';
 import { sfx } from '../core/audio.js';
 import { rnd, ri } from '../core/utils.js';
 import { hooks } from '../core/hooks.js';

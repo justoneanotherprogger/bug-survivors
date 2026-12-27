@@ -16,7 +16,7 @@ import {
 import { save } from '../core/save.js';
 import { rnd, ri, TAU, clamp, dist2 } from '../core/utils.js';
 import { sfx } from '../core/audio.js';
-import { burst, dmgNum, note } from './effects.js';
+import { burst, dmgNum, note } from '../core/fx.js';
 import { pl, rew, timeSpd, enemyPow } from '../run/stats.js';
 import { gainXP } from '../run/progression.js';
 import { spawnEnemy } from '../run/director.js';
