@@ -59,6 +59,21 @@ export function drawPickups(ox, oy) {
     }
   }
 }
+/* диск-лезвие: общий для saw-пули и гипер-лезвия (разные цвета обода) */
+function drawSawDisc(ctx, r, stroke, width) {
+  ctx.fillStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.75, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0.3, 1.2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r, Math.PI + 0.3, Math.PI + 1.2);
+  ctx.stroke();
+}
 export function drawEnemies(ox, oy) {
   const t = run.t;
   for (const e of enemies) {
@@ -303,18 +318,7 @@ export function drawBullets(ox, oy) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(b.rot);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r * 0.75, 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = '#e8c14a';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r, 0.3, 1.2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r, Math.PI + 0.3, Math.PI + 1.2);
-      ctx.stroke();
+      drawSawDisc(ctx, b.r, '#e8c14a', 2.5);
       ctx.restore();
     } else if (b.kind === 'fire') {
       if (b.dark) {
@@ -361,18 +365,7 @@ export function drawBullets(ox, oy) {
       ctx.rotate(b.rot);
       if (b.sawLook) {
         /* гипер-лезвие: диск-фрагмент */
-        ctx.fillStyle = '#cbd5e1';
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r * 0.75, 0, TAU);
-        ctx.fill();
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r, 0.3, 1.2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, b.r, Math.PI + 0.3, Math.PI + 1.2);
-        ctx.stroke();
+        drawSawDisc(ctx, b.r, '#fbbf24', 3);
       } else {
         ctx.strokeStyle = '#e8c14a';
         ctx.lineWidth = 4;

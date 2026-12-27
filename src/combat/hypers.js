@@ -4,6 +4,41 @@ import { sfx } from '../core/audio.js';
 import { gridNear, hurtEnemy, explosion } from './world.js';
 import { PRIO } from '../data/hypers.js';
 
+/* фабрики снарядов гипер-форм: общий каркас, различия — параметрами.
+   shot — векторная пуля, lob — бросок в точку с лужей. o.add — редкие допполя. */
+function shot(kind, a, speed, s, o = {}) {
+  bullets.push({
+    kind,
+    x: P.x,
+    y: P.y,
+    vx: Math.cos(a) * speed,
+    vy: Math.sin(a) * speed,
+    r: (o.r ?? 7) * s.area,
+    dmg: o.dmg ?? s.dmg,
+    pierce: o.pierce ?? s.pierce,
+    hit: new Set(),
+    life: o.life ?? 2.2,
+    ...o.add,
+  });
+}
+function lob(s, tx, ty, T, poolR, o = {}) {
+  bullets.push({
+    kind: 'lob',
+    x: P.x,
+    y: P.y,
+    tx,
+    ty,
+    t: 0,
+    T,
+    poolR: poolR * s.area,
+    poolDur: o.poolDur ?? s.dur,
+    dmg: o.dmg ?? s.dmg,
+    pull: o.pull ?? false,
+    col: o.col,
+    ...o.add,
+  });
+}
+
 function laserAim(count) {
   const MERGE = 48,
     MINSEP = 104,
@@ -86,19 +121,12 @@ export function updHyper(w, s, dt) {
         w.timer = s.cd * 1.1;
         for (let i = 0; i < 10; i++) {
           const a = w.bladeA + (i * TAU) / 10;
-          bullets.push({
-            kind: 'knife',
-            x: P.x,
-            y: P.y,
-            vx: Math.cos(a) * 430,
-            vy: Math.sin(a) * 430,
-            r: 6.5 * s.area,
+          shot('knife', a, 430, s, {
+            r: 6.5,
             dmg: s.dmg * 0.55,
             pierce: 99,
-            hit: new Set(),
             life: 2.0,
-            ang: a,
-            homing: 1,
+            add: { ang: a, homing: 1 },
           });
         }
         sfx('shoot');
@@ -166,20 +194,10 @@ export function updHyper(w, s, dt) {
         for (let i = 0; i < 7; i++) {
           const a = i < 4 ? ba + rnd(-0.6, 0.6) : rnd(TAU),
             d = rnd(220, 460);
-          bullets.push({
-            kind: 'lob',
-            x: P.x,
-            y: P.y,
-            tx: P.x + Math.cos(a) * d,
-            ty: P.y + Math.sin(a) * d,
-            t: 0,
-            T: 0.8,
-            poolR: 38 * s.area,
-            poolDur: 1.6,
+          lob(s, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 0.8, 38, {
             dmg: s.dmg * 0.4,
-            pull: false,
             col: '#fbbf24',
-            explodeR: 105 * s.area,
+            add: { explodeR: 105 * s.area },
           });
         }
         sfx('shoot');
@@ -282,21 +300,11 @@ export function updHyper(w, s, dt) {
         for (let i = 0; i < 3; i++) {
           const a = ba2 + rnd(-0.5, 0.5),
             d = rnd(150, 330);
-          bullets.push({
-            kind: 'lob',
-            x: P.x,
-            y: P.y,
-            tx: P.x + Math.cos(a) * d,
-            ty: P.y + Math.sin(a) * d,
-            t: 0,
-            T: 0.7,
-            poolR: 85 * s.area,
+          lob(s, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 0.7, 85, {
             poolDur: 2.6 * s.dur,
-            dmg: s.dmg,
             pull: true,
-            pullS: 50,
             col: '#a78bfa',
-            detT: 1.1,
+            add: { pullS: 50, detT: 1.1 },
           });
         }
         sfx('shoot');
@@ -313,19 +321,12 @@ export function updHyper(w, s, dt) {
         w.rv = (w.rv || 0) + 0.31;
         for (let i = 0; i < 14; i++) {
           const a = w.rv + (i * TAU) / 14;
-          bullets.push({
-            kind: 'shur',
-            x: P.x,
-            y: P.y,
-            vx: Math.cos(a) * 560,
-            vy: Math.sin(a) * 560,
-            r: 6 * s.area,
+          shot('shur', a, 560, s, {
+            r: 6,
             dmg: s.dmg * 0.55,
             pierce: 99,
-            hit: new Set(),
             life: 1.7,
-            ang: a,
-            rot: rnd(TAU),
+            add: { ang: a, rot: rnd(TAU) },
           });
         }
         sfx('shoot');
@@ -384,38 +385,14 @@ export function fireWeapon(w, s) {
         w.rv = (w.rv || 0) + 0.45;
         for (let i = 0; i < s.count; i++) {
           const a = w.rv + (i * TAU) / s.count;
-          bullets.push({
-            kind: 'knife',
-            x: P.x,
-            y: P.y,
-            vx: Math.cos(a) * s.speed,
-            vy: Math.sin(a) * s.speed,
-            r: 7 * s.area,
-            dmg: s.dmg,
-            pierce: 99,
-            hit: new Set(),
-            life: 2.2,
-            ang: a,
-          });
+          shot('knife', a, s.speed, s, { pierce: 99, add: { ang: a } });
         }
         sfx('shoot');
         break;
       }
       for (let i = 0; i < s.count; i++) {
         const a = base + 0.09 * (i - (s.count - 1) / 2);
-        bullets.push({
-          kind: 'knife',
-          x: P.x,
-          y: P.y,
-          vx: Math.cos(a) * s.speed,
-          vy: Math.sin(a) * s.speed,
-          r: 6 * s.area,
-          dmg: s.dmg,
-          pierce: s.pierce,
-          hit: new Set(),
-          life: 1.8,
-          ang: a,
-        });
+        shot('knife', a, s.speed, s, { r: 6, add: { ang: a } });
       }
       sfx('shoot');
       break;
@@ -474,19 +451,9 @@ export function fireWeapon(w, s) {
       for (let i = 0; i < s.count; i++) {
         const a = base + rnd(-0.55, 0.55),
           d = rnd(140, 300);
-        bullets.push({
-          kind: 'lob',
-          x: P.x,
-          y: P.y,
-          tx: P.x + Math.cos(a) * d,
-          ty: P.y + Math.sin(a) * d,
-          t: 0,
-          T: 0.65,
-          poolR: 60 * s.area,
-          poolDur: s.dur,
-          dmg: s.dmg,
+        lob(s, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 0.65, 60, {
           pull: !!s.pull,
-          pullS: w.ev ? 46 : 0,
+          add: { pullS: w.ev ? 46 : 0 },
         });
       }
       sfx('shoot');
@@ -516,20 +483,11 @@ export function fireWeapon(w, s) {
         /* СИНГУЛЯРНОСТЬ: одна чёрная бомба */
         const t = pickThreat(P.x, P.y, 560);
         const a = t ? Math.atan2(t.y - P.y, t.x - P.x) : rnd(TAU);
-        bullets.push({
-          kind: 'fire',
-          x: P.x,
-          y: P.y,
-          vx: Math.cos(a) * s.speed * 0.5,
-          vy: Math.sin(a) * s.speed * 0.5,
-          r: 20 * s.area,
-          dmg: s.dmg,
+        shot('fire', a, s.speed * 0.5, s, {
+          r: 20,
           pierce: 99,
-          hit: new Set(),
           life: 3.0,
-          explode: 150 * s.area,
-          pull: true,
-          dark: 1,
+          add: { explode: 150 * s.area, pull: true, dark: 1 },
         });
         sfx('shoot');
         break;
@@ -538,19 +496,10 @@ export function fireWeapon(w, s) {
         const t = pickThreat(P.x, P.y, 520);
         let a = t ? Math.atan2(t.y - P.y, t.x - P.x) : rnd(TAU);
         a += rnd(-0.08, 0.08);
-        bullets.push({
-          kind: 'fire',
-          x: P.x,
-          y: P.y,
-          vx: Math.cos(a) * s.speed,
-          vy: Math.sin(a) * s.speed,
-          r: 9 * s.area,
-          dmg: s.dmg,
-          pierce: s.pierce,
-          hit: new Set(),
+        shot('fire', a, s.speed, s, {
+          r: 9,
           life: 2.4,
-          explode: 44 * s.area,
-          pull: false,
+          add: { explode: 44 * s.area, pull: false },
         });
       }
       sfx('shoot');
@@ -559,21 +508,11 @@ export function fireWeapon(w, s) {
     case 'drone': {
       for (let i = 0; i < s.count; i++) {
         const a = base + rnd(-0.15, 0.15);
-        bullets.push({
-          kind: 'knife',
-          x: P.x,
-          y: P.y,
-          vx: Math.cos(a) * s.speed,
-          vy: Math.sin(a) * s.speed,
-          r: 7 * s.area,
-          dmg: s.dmg,
-          pierce: s.pierce,
-          hit: new Set(),
+        /* РОЙ ДРОНОВ: погибший дрон делится надвое */
+        shot('knife', a, s.speed, s, {
           life: 2.6,
-          ang: a,
-          homing: 1,
-          split: w.ev ? 2 : 0,
-        }); /* РОЙ ДРОНОВ: погибший дрон делится надвое */
+          add: { ang: a, homing: 1, split: w.ev ? 2 : 0 },
+        });
       }
       sfx('shoot');
       break;
@@ -584,40 +523,14 @@ export function fireWeapon(w, s) {
         w.rv = (w.rv || 0) + 0.37;
         for (let i = 0; i < s.count; i++) {
           const a = w.rv + (i * TAU) / s.count;
-          bullets.push({
-            kind: 'shur',
-            x: P.x,
-            y: P.y,
-            vx: Math.cos(a) * s.speed,
-            vy: Math.sin(a) * s.speed,
-            r: 6 * s.area,
-            dmg: s.dmg,
-            pierce: 99,
-            hit: new Set(),
-            life: 1.8,
-            ang: a,
-            rot: rnd(TAU),
-          });
+          shot('shur', a, s.speed, s, { r: 6, pierce: 99, life: 1.8, add: { ang: a, rot: rnd(TAU) } });
         }
         sfx('shoot');
         break;
       }
       for (let i = 0; i < s.count; i++) {
         const a = base + 0.16 * (i - (s.count - 1) / 2);
-        bullets.push({
-          kind: 'shur',
-          x: P.x,
-          y: P.y,
-          vx: Math.cos(a) * s.speed,
-          vy: Math.sin(a) * s.speed,
-          r: 6 * s.area,
-          dmg: s.dmg,
-          pierce: s.pierce,
-          hit: new Set(),
-          life: 1.6,
-          ang: a,
-          rot: rnd(TAU),
-        });
+        shot('shur', a, s.speed, s, { r: 6, life: 1.6, add: { ang: a, rot: rnd(TAU) } });
       }
       sfx('shoot');
       break;
@@ -630,20 +543,7 @@ export function fireWeapon(w, s) {
       }
       for (let i = 0; i < s.count; i++) {
         const a = base + 0.06 * (i - (s.count - 1) / 2);
-        bullets.push({
-          kind: 'knife',
-          x: P.x,
-          y: P.y,
-          vx: Math.cos(a) * s.speed,
-          vy: Math.sin(a) * s.speed,
-          r: 10 * s.area,
-          dmg: s.dmg,
-          pierce: s.pierce,
-          hit: new Set(),
-          life: 1.8,
-          ang: a,
-          big: 1,
-        });
+        shot('knife', a, s.speed, s, { r: 10, life: 1.8, add: { ang: a, big: 1 } });
       }
       sfx('shoot');
       break;
@@ -674,17 +574,7 @@ export function fireWeapon(w, s) {
       for (let i = 0; i < s.count; i++) {
         const a = w.ev ? base + rnd(-0.55, 0.55) : base + rnd(-0.95, 0.95),
           d = rnd(260, 430); /* РОЛЛБЕК: база — широкий конус к багам, эво — точный ковёр */
-        bullets.push({
-          kind: 'lob',
-          x: P.x,
-          y: P.y,
-          tx: P.x + Math.cos(a) * d,
-          ty: P.y + Math.sin(a) * d,
-          t: 0,
-          T: 0.8,
-          poolR: 62 * s.area,
-          poolDur: s.dur,
-          dmg: s.dmg,
+        lob(s, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 0.8, 62, {
           pull: !!s.pull,
           col: '#fbbf24',
         });
@@ -711,20 +601,7 @@ export function fireWeapon(w, s) {
             tx = P.x + Math.cos(a) * d;
             ty = P.y + Math.sin(a) * d;
           }
-          bullets.push({
-            kind: 'lob',
-            x: P.x,
-            y: P.y,
-            tx,
-            ty,
-            t: 0,
-            T: 0.5,
-            poolR: 55 * s.area,
-            poolDur: s.dur,
-            dmg: s.dmg,
-            pull: false,
-            col: '#94a3b8',
-          });
+          lob(s, tx, ty, 0.5, 55, { col: '#94a3b8' });
         }
         sfx('shoot');
         break;
@@ -732,20 +609,7 @@ export function fireWeapon(w, s) {
       for (let i = 0; i < s.count; i++) {
         const a = rnd(TAU),
           d = rnd(50, 130);
-        bullets.push({
-          kind: 'lob',
-          x: P.x,
-          y: P.y,
-          tx: P.x + Math.cos(a) * d,
-          ty: P.y + Math.sin(a) * d,
-          t: 0,
-          T: 0.5,
-          poolR: 42 * s.area,
-          poolDur: s.dur,
-          dmg: s.dmg,
-          pull: false,
-          col: '#94a3b8',
-        });
+        lob(s, P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 0.5, 42, { col: '#94a3b8' });
       }
       sfx('shoot');
       break;
