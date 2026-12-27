@@ -200,7 +200,7 @@ export function mkWIcon(w) {
   const d = document.createElement('div');
   d.className = 'wIco' + (w.hyper ? ' hyper' : w.ev ? ' evo' : '') + (w.lvl >= 8 ? ' max' : '');
   d.append(
-    (w.hyper ? HYPERS[w.id].icon : w.ev ? WEAPONS[w.id].evo.icon : WEAPONS[w.id].icon),
+    w.hyper ? HYPERS[w.id].icon : w.ev ? WEAPONS[w.id].evo.icon : WEAPONS[w.id].icon,
     el('span', 'lv', w.lvl + (w.mk ? '+' + w.mk : ''))
   );
   bindTip(

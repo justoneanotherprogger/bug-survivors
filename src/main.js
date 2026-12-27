@@ -234,19 +234,13 @@ function openLevelup() {
       icon = def.icon;
       name = def.name;
       desc = c.to === 1 ? def.d : lvDesc(c.id, c.to);
-      tag =
-        c.to === 1
-          ? el('span', 'tNew', 'НОВОЕ ОРУЖИЕ')
-          : el('span', 'tUp', 'УР. ' + (c.to - 1) + ' → ' + c.to);
+      tag = c.to === 1 ? el('span', 'tNew', 'НОВОЕ ОРУЖИЕ') : el('span', 'tUp', 'УР. ' + (c.to - 1) + ' → ' + c.to);
     } else if (c.type === 'p') {
       const def = PASSIVES[c.id];
       icon = def.icon;
       name = def.name;
       desc = def.d;
-      tag =
-        c.to === 1
-          ? el('span', 'tNew', 'НОВЫЙ ПАССИВ')
-          : el('span', 'tUp', 'УР. ' + (c.to - 1) + ' → ' + c.to);
+      tag = c.to === 1 ? el('span', 'tNew', 'НОВЫЙ ПАССИВ') : el('span', 'tUp', 'УР. ' + (c.to - 1) + ' → ' + c.to);
     } else if (c.type === 'mod') {
       const w = P.weapons.find(x => x.id === c.id),
         def = WEAPONS[c.id];
@@ -403,9 +397,7 @@ function openChest() {
       );
     } else {
       const def = PASSIVES[rw.p.id];
-      items.append(
-        chestItem('chestItem', def.icon, el('div', '', def.name + ' → УР. ' + rw.p.lvl), def.d)
-      );
+      items.append(chestItem('chestItem', def.icon, el('div', '', def.name + ' → УР. ' + rw.p.lvl), def.d));
     }
   }
   const dc = el('div', 'chestItem');
