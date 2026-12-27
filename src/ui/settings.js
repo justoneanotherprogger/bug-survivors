@@ -67,6 +67,8 @@ $('resetBtn').onclick = () => {
      уже в свежем меню (см. BOOT). */
   try {
     sessionStorage.setItem('bsResetToast', '1');
-  } catch (e) {}
+  } catch (e) {
+    console.warn('sessionStorage недоступен — тост о сбросе пропущен:', e);
+  }
   location.reload();
 };

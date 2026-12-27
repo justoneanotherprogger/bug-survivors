@@ -7,7 +7,10 @@ function ac() {
   if (!AC) {
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {}
+    } catch (e) {
+      console.warn('WebAudio недоступен, играем без звука:', e);
+      AC = null;
+    }
   }
   return AC;
 }
@@ -34,7 +37,10 @@ function tone(f0, f1, dur, type, vol, delay = 0) {
     o.connect(g).connect(a.destination);
     o.start(t0);
     o.stop(t0 + dur + 0.02);
-  } catch (e) {}
+    return true;
+  } catch {
+    return false; /* сбой планирования звука не должен ронять игровой кадр */
+  }
 }
 export function sfx(n) {
   if (!save.set.sfx || !AC) return;

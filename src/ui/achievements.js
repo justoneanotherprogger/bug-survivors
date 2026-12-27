@@ -26,7 +26,9 @@ export function checkAch(silent) {
     let ok = false;
     try {
       ok = a.c(save.stats);
-    } catch (e) {}
+    } catch (e) {
+      console.warn('условие ачивки ' + a.id + ' упало:', e);
+    }
     if (ok) {
       save.ach[a.id] = true;
       save.coins += a.r;

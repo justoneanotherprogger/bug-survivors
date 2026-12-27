@@ -1,4 +1,4 @@
-import { $, fmt, fmtT } from '../core/utils.js';
+import { $, el, fmt, fmtT } from '../core/utils.js';
 import { S } from '../core/state.js';
 import { save, saveGame } from '../core/save.js';
 import { sfx } from '../core/audio.js';
@@ -20,7 +20,9 @@ export const ui = {
 };
 
 export function goRow(k, v) {
-  return '<div class="r"><span>' + k + '</span><span>' + v + '</span></div>';
+  const d = el('div', 'r');
+  d.append(el('span', '', k), el('span', '', v));
+  return d;
 }
 
 /* ================= SCREENS ================= */
@@ -104,27 +106,20 @@ function renderCharGrid() {
     const d = document.createElement('div');
     d.className = 'card' + (un ? '' : ' lock') + (ui.selChar === c.id ? ' sel' : '');
     let foot;
-    if (un)
-      foot =
-        '<div class="cost" style="color:var(--mut)">' +
+    if (un) {
+      foot = el('div', 'cost');
+      foot.style.color = 'var(--mut)';
+      foot.textContent =
         (c.cost ? 'куплен' : 'доступен') +
         ' · старт: ' +
         (c.weapon ? WEAPONS[c.weapon].icon + ' ' + WEAPONS[c.weapon].name : 'собирает сам') +
-        (c.grow ? ' · рост: ' + growTxt(c) : '') +
-        '</div>';
-    else if (c.lockAch) foot = '<div class="lockd">🔒 ' + c.lockTxt + '</div>';
-    else foot = '<div class="cost">◉ ' + c.cost + ' — купить</div>';
-    d.innerHTML =
-      '<img class="faceImg" src="' +
-      charArtURL(c.id) +
-      '" alt="' +
-      c.face +
-      '"><div class="nm">' +
-      c.name +
-      '</div><div class="ds">' +
-      c.d +
-      '</div>' +
-      foot;
+        (c.grow ? ' · рост: ' + growTxt(c) : '');
+    } else if (c.lockAch) foot = el('div', 'lockd', '🔒 ' + c.lockTxt);
+    else foot = el('div', 'cost', '◉ ' + c.cost + ' — купить');
+    const img = el('img', 'faceImg');
+    img.src = charArtURL(c.id);
+    img.alt = c.face;
+    d.append(img, el('div', 'nm', c.name), el('div', 'ds', c.d), foot);
     d.onclick = () => {
       sfx('click');
       if (un) {
@@ -151,15 +146,17 @@ function renderCharGrid() {
 export const endlessUnlocked = id => (save.stats.winsBy[id] || 0) >= 1;
 function renderStageGrid() {
   const ac = CHARS.find(c => c.id === ui.selChar) || CHARS[0];
-  $('stageAgentInfo').innerHTML =
-    'агент: <img class="miniFace" src="' +
-    charArtURL(ac.id) +
-    '" alt="' +
-    ac.face +
-    '"> <b>' +
-    ac.name +
-    '</b> · ' +
-    (ac.weapon ? WEAPONS[ac.weapon].icon + ' ' + WEAPONS[ac.weapon].name : 'соберёт сам');
+  const info = $('stageAgentInfo');
+  const face = el('img', 'miniFace');
+  face.src = charArtURL(ac.id);
+  face.alt = ac.face;
+  info.replaceChildren(
+    'агент: ',
+    face,
+    ' ',
+    el('b', '', ac.name),
+    ' · ' + (ac.weapon ? WEAPONS[ac.weapon].icon + ' ' + WEAPONS[ac.weapon].name : 'соберёт сам')
+  );
   const g = $('stageGrid');
   g.replaceChildren();
   for (const s of STAGES) {
@@ -173,33 +170,27 @@ function renderStageGrid() {
     d.style.width = '290px';
     const best = save.stats.best[s.id] || 0;
     let foot;
-    if (un)
-      foot =
-        '<div class="cost" style="color:var(--mut)">рекорд: ' +
+    if (un) {
+      foot = el('div', 'cost');
+      foot.style.color = 'var(--mut)';
+      foot.textContent =
+        'рекорд: ' +
         fmtT(best) +
         (save.stats.winsBy[s.id] ? ' · ★ ПОБЕДА' : '') +
-        (endlessUnlocked(s.id) ? ' · ♾' : '') +
-        '</div>';
-    else {
+        (endlessUnlocked(s.id) ? ' · ♾' : '');
+    } else {
       const a = ACH.find(x => x.id === s.unlockAch);
-      foot = '<div class="lockd">🔒 откроется: «' + (a ? a.name : '') + '»</div>';
+      foot = el('div', 'lockd', '🔒 откроется: «' + (a ? a.name : '') + '»');
     }
-    d.innerHTML =
-      '<img class="stageImg" src="' +
-      stageArtURL(s.id) +
-      '" style="border-color:' +
-      s.accent +
-      '55" alt="' +
-      s.name +
-      '">' +
-      '<div class="nm" style="font-size:16px">' +
-      s.name +
-      '</div>' +
-      (s.era ? '<div class="era">' + s.era + '</div>' : '') +
-      '<div class="ds">' +
-      s.desc +
-      '</div>' +
-      foot;
+    const img = el('img', 'stageImg');
+    img.src = stageArtURL(s.id);
+    img.alt = s.name;
+    img.style.borderColor = s.accent + '55';
+    const nm = el('div', 'nm', s.name);
+    nm.style.fontSize = '16px';
+    d.append(img, nm);
+    if (s.era) d.append(el('div', 'era', s.era));
+    d.append(el('div', 'ds', s.desc), foot);
     d.onclick = () => {
       sfx('click');
       if (!un) {
@@ -249,33 +240,27 @@ function renderShop() {
             : m.id === 'hpinf'
               ? '+' + lv + ' макс. HP'
               : lv + '% силы багов';
-      prog =
-        '<div class="pips"><div class="pip gold on"></div><div style="color:var(--mut);font-size:11px">уровень ' +
-        lv +
-        ' · сейчас: +' +
-        curTxt +
-        '</div></div>';
+      prog = el('div', 'pips');
+      const lvlNote = el('div');
+      lvlNote.style.color = 'var(--mut)';
+      lvlNote.style.fontSize = '11px';
+      lvlNote.textContent = 'уровень ' + lv + ' · сейчас: +' + curTxt;
+      prog.append(el('div', 'pip gold on'), lvlNote);
     } else {
-      prog = '<div class="pips">';
-      for (let i = 0; i < m.max; i++) prog += '<div class="pip' + (i < lv ? ' on' : '') + '"></div>';
-      prog += '</div>';
+      prog = el('div', 'pips');
+      for (let i = 0; i < m.max; i++) prog.append(el('div', i < lv ? 'pip on' : 'pip'));
     }
     const maxed = lv >= m.max;
     const cost = maxed ? 0 : m.cost(lv);
-    d.innerHTML =
-      '<div class="face" style="font-size:26px">' +
-      m.icon +
-      '</div><div class="nm">' +
-      m.name +
-      '</div><div class="ds">' +
-      m.d +
-      '</div>' +
-      prog +
-      '<div class="shopCost cost">' +
-      (maxed
-        ? '<span style="color:var(--grn2)">' + (m.max === Infinity ? '×∞' : 'МАКСИМУМ') + '</span>'
-        : '◉ ' + fmt(cost)) +
-      '</div>';
+    const face = el('div', 'face', m.icon);
+    face.style.fontSize = '26px';
+    const shopCost = el('div', 'shopCost cost');
+    if (maxed) {
+      const tag = el('span', '', m.max === Infinity ? '×∞' : 'МАКСИМУМ');
+      tag.style.color = 'var(--grn2)';
+      shopCost.append(tag);
+    } else shopCost.textContent = '◉ ' + fmt(cost);
+    d.append(face, el('div', 'nm', m.name), el('div', 'ds', m.d), prog, shopCost);
     if (!maxed) {
       d.onclick = () => {
         if (save.coins >= cost) {
@@ -308,41 +293,34 @@ function renderCodex() {
     const def = WEAPONS[id];
     const d = document.createElement('div');
     d.className = 'card';
-    let extra = '';
     if (def.evo) {
       const e = def.evo,
         h = HYPERS[id];
-      extra +=
-        '<div class="lockd" style="color:var(--amb);margin-top:8px">эволюция: ' +
-        e.icon +
-        ' ' +
-        e.name +
-        '<br>мерж: оружие ур.8 + ' +
-        PASSIVES[e.need].icon +
-        ' ' +
-        PASSIVES[e.need].name +
-        ' (макс)</div>' +
-        '<div class="lockd" style="color:var(--vio);margin-top:6px">гипер: ' +
-        h.icon +
-        ' ' +
-        h.name +
-        '<br>мерж: ' +
-        e.name +
-        ' + ' +
-        WEAPONS[h.with].evo.name +
-        ' — новая атака' +
-        (h.host ? '' : ' (поглощается партнёром)') +
-        '</div>';
+      const evo = el('div', 'lockd');
+      evo.style.color = 'var(--amb)';
+      evo.style.marginTop = '8px';
+      evo.append(
+        'эволюция: ' + e.icon + ' ' + e.name,
+        el('br'),
+        'мерж: оружие ур.8 + ' + PASSIVES[e.need].icon + ' ' + PASSIVES[e.need].name + ' (макс)'
+      );
+      const hyper = el('div', 'lockd');
+      hyper.style.color = 'var(--vio)';
+      hyper.style.marginTop = '6px';
+      hyper.append(
+        'гипер: ' + h.icon + ' ' + h.name,
+        el('br'),
+        'мерж: ' +
+          e.name +
+          ' + ' +
+          WEAPONS[h.with].evo.name +
+          ' — новая атака' +
+          (h.host ? '' : ' (поглощается партнёром)')
+      );
+      d.append(evo, hyper);
     }
-    d.innerHTML =
-      '<div class="face">' +
-      def.icon +
-      '</div><div class="nm">' +
-      def.name +
-      '</div><div class="ds">' +
-      def.d +
-      '</div>' +
-      extra;
+    d.prepend(el('div', 'face', def.icon));
+    d.append(el('div', 'nm', def.name), el('div', 'ds', def.d));
     g.appendChild(d);
   }
   for (const id in PASSIVES) {
@@ -352,16 +330,15 @@ function renderCodex() {
     const p = PASSIVES[id];
     const d = document.createElement('div');
     d.className = 'card';
-    d.innerHTML =
-      '<div class="face" style="font-size:22px">' +
-      p.icon +
-      '</div><div class="nm" style="font-size:12px">' +
-      p.name +
-      '</div><div class="ds" style="min-height:30px">' +
-      p.d +
-      '</div><div class="cost" style="color:var(--mut)">макс. ур. ' +
-      p.max +
-      '</div>';
+    const face = el('div', 'face', p.icon);
+    face.style.fontSize = '22px';
+    const nm = el('div', 'nm', p.name);
+    nm.style.fontSize = '12px';
+    const ds = el('div', 'ds', p.d);
+    ds.style.minHeight = '30px';
+    const cost = el('div', 'cost', 'макс. ур. ' + p.max);
+    cost.style.color = 'var(--mut)';
+    d.append(face, nm, ds, cost);
     g.appendChild(d);
   }
   $('codexProgress').textContent = 'увидено: ' + shown + ' / ' + total;
@@ -374,34 +351,30 @@ function renderAch() {
   for (const a of ACH) {
     const d = document.createElement('div');
     d.className = 'card' + (save.ach[a.id] ? ' achDone' : ' lock');
-    d.innerHTML =
-      '<div class="nm">' +
-      (save.ach[a.id] ? '🏆 ' : '🔒 ') +
-      a.name +
-      '</div><div class="ds">' +
-      a.d +
-      '</div><div class="cost">◉ +' +
-      a.r +
-      '</div>';
+    d.append(
+      el('div', 'nm', (save.ach[a.id] ? '🏆 ' : '🔒 ') + a.name),
+      el('div', 'ds', a.d),
+      el('div', 'cost', '◉ +' + a.r)
+    );
     g.appendChild(d);
   }
 }
 function renderStats() {
   const s = save.stats;
-  $('statsBody').innerHTML =
-    goRow('УБИЙСТВ ВСЕГО', fmt(s.kills)) +
-    goRow('МОНЕТ ЗАРАБОТАНО', fmt(s.coins)) +
-    goRow('ОПЫТА ВСЕГО', fmt(s.xp)) +
-    goRow('БОССОВ УБИТО', s.bosses) +
-    goRow('ЗАБЕГОВ', s.runs) +
-    goRow('ПОБЕД', s.wins) +
-    goRow('СМЕРТЕЙ', s.deaths) +
-    goRow('ЭВОЛЮЦИЙ', s.evos) +
-    goRow('ЛУЧШИЙ УРОВЕНЬ', s.bestLvl) +
-    goRow('УБИЙСТВ ЗА ЗАБЕГ (рекорд)', fmt(s.bestKills)) +
-    goRow('РЕКОРД · ПРОДАКШЕН', fmtT(s.best.prod)) +
-    goRow('РЕКОРД · НОЧНОЙ БИЛД', fmtT(s.best.night)) +
-    goRow('РЕКОРД · ЛЕГАСИ-АД', fmtT(s.best.legacy)) +
+  $('statsBody').replaceChildren(
+    goRow('УБИЙСТВ ВСЕГО', fmt(s.kills)),
+    goRow('МОНЕТ ЗАРАБОТАНО', fmt(s.coins)),
+    goRow('ОПЫТА ВСЕГО', fmt(s.xp)),
+    goRow('БОССОВ УБИТО', s.bosses),
+    goRow('ЗАБЕГОВ', s.runs),
+    goRow('ПОБЕД', s.wins),
+    goRow('СМЕРТЕЙ', s.deaths),
+    goRow('ЭВОЛЮЦИЙ', s.evos),
+    goRow('ЛУЧШИЙ УРОВЕНЬ', s.bestLvl),
+    goRow('УБИЙСТВ ЗА ЗАБЕГ (рекорд)', fmt(s.bestKills)),
+    goRow('РЕКОРД · ПРОДАКШЕН', fmtT(s.best.prod)),
+    goRow('РЕКОРД · НОЧНОЙ БИЛД', fmtT(s.best.night)),
+    goRow('РЕКОРД · ЛЕГАСИ-АД', fmtT(s.best.legacy)),
     goRow(
       'ЦЕПОЧКА ОТКРЫТИЙ',
       (function () {
@@ -409,5 +382,6 @@ function renderStats() {
         for (let i = 1; i <= 32; i++) if (save.ach['c' + i]) n++;
         return n;
       })() + ' / 32'
-    );
+    )
+  );
 }

@@ -1,4 +1,11 @@
 export const $ = id => document.getElementById(id);
+/* DOM-билдер вместо склейки HTML: className и textContent, без парсинга строк */
+export function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const lerp = (a, b, t) => a + (b - a) * t;

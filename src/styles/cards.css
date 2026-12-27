@@ -104,11 +104,6 @@
   text-transform: uppercase;
   margin: -2px 0 7px;
 }
-.card .wnm {
-  color: var(--txt);
-  font-size: 12px;
-  margin-bottom: 4px;
-}
 .pips {
   display: flex;
   gap: 3px;

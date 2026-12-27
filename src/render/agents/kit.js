@@ -58,7 +58,8 @@ export function hexNut(g, x, y, r) {
     const a = (i * Math.PI) / 3 + Math.PI / 6;
     const px = x + Math.cos(a) * r,
       py = y + Math.sin(a) * r;
-    i ? g.lineTo(px, py) : g.moveTo(px, py);
+    if (i) g.lineTo(px, py);
+    else g.moveTo(px, py);
   }
   g.closePath();
   g.fill();

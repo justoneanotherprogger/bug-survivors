@@ -66,7 +66,9 @@ export function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) mergeInto(d, JSON.parse(raw));
-  } catch (e) {}
+  } catch (e) {
+    console.warn('сейв повреждён, начинаю с чистого:', e);
+  }
   if (d.ach && d.ach.p_cd) d.ach.p_armor = true;
   /* миграция: РАЗОГРЕВ стал ЗАКАЛКОЙ (p_cd→p_armor) */ return d;
 }
@@ -74,7 +76,9 @@ export let save = loadSave();
 export function saveGame() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  } catch (e) {}
+  } catch (e) {
+    console.warn('сейв не сохранился (квота/приватный режим):', e);
+  }
 }
 export function reloadSave() {
   save = loadSave();

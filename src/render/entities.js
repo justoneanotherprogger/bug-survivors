@@ -86,7 +86,8 @@ export function drawEnemies(ox, oy) {
     if (e.type === 'tank') {
       ctx.beginPath();
       const r = e.r;
-      ctx.roundRect ? ctx.roundRect(-r, -r * 0.85, r * 2, r * 1.7, 5) : ctx.rect(-r, -r * 0.85, r * 2, r * 1.7);
+      if (ctx.roundRect) ctx.roundRect(-r, -r * 0.85, r * 2, r * 1.7, 5);
+      else ctx.rect(-r, -r * 0.85, r * 2, r * 1.7);
       ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,.25)';
       ctx.fillRect(-r + 3, -r * 0.85 + 3, r * 2 - 6, 3);

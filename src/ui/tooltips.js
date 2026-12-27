@@ -1,4 +1,4 @@
-import { $ } from '../core/utils.js';
+import { $, el } from '../core/utils.js';
 import { P } from '../core/state.js';
 import { WEAPONS } from '../data/weapons.js';
 import { PASSIVES } from '../data/upgrades.js';
@@ -8,10 +8,10 @@ import { wstats } from '../combat/weapons.js';
 
 /* ===== ТУЛТИПЫ ЭКИПИРОВКИ (HUD + пауза): ховер/тап по иконке → название, статы, эффекты ===== */
 let tipSticky = null;
-function showTip(anchor, html, cls) {
+function showTip(anchor, node, cls) {
   const t = $('wtip');
   t.className = cls || '';
-  t.innerHTML = html;
+  t.replaceChildren(node);
   t.classList.remove('hidden');
   const r = anchor.getBoundingClientRect(),
     tr = t.getBoundingClientRect();
@@ -46,27 +46,39 @@ function bindTip(el, fn, clsFn) {
 document.addEventListener('pointerdown', e => {
   if (tipSticky && !(e.target.closest && e.target.closest('.wIco'))) hideTip();
 });
-/* текущие статы оружия (wstats) → строка тултипа */
+/* текущие статы оружия (wstats) → блок тултипа; «метка <b>значение</b>», разделитель « · » */
+function statPart(label, val) {
+  const f = new DocumentFragment();
+  f.append(label + ' ', el('b', '', val));
+  return f;
+}
 function tipStatsW(w) {
-  const s = wstats(w),
-    r = [];
-  r.push('УРОН <b>' + Math.round(s.dmg * 10) / 10 + '</b>');
-  r.push('ОТКАТ <b>' + s.cd.toFixed(2) + 'с</b>');
-  r.push('ПЛОЩАДЬ <b>×' + Math.round(s.area * 100) / 100 + '</b>');
-  if (s.count) r.push('ШТ. <b>' + s.count + '</b>');
-  if (s.speed) r.push('СКОР. <b>' + Math.round(s.speed) + '</b>');
-  if (s.dur) r.push('ДЛИТ. <b>' + s.dur.toFixed(1) + 'с</b>');
-  if (s.pierce !== undefined) r.push(s.pierce >= 99 ? '<b>пробивает всё</b>' : 'ПРОБИТИЕ <b>' + s.pierce + '</b>');
-  if (s.crit) r.push('КРИТ <b>' + Math.round(s.crit * 100) + '%</b>');
-  if (s.vamp) r.push('<b>+' + s.vamp + ' HP за убийство</b>');
-  if (s.chain) r.push('<b>цепная молния</b>');
-  if (s.stun) r.push('<b>оглушение</b>');
-  if (s.burn) r.push('<b>поджиг</b>');
-  if (s.push) r.push('<b>выталкивает</b>');
-  if (w.id === 'axe' && s.explode) r.push('ВЗРЫВ <b>R' + Math.round(95 * s.area) + '</b>');
-  if (s.pull) r.push('<b>тянет врагов</b>');
-  if (s.perm) r.push('<b>постоянная</b>');
-  return '<div class="tStat">' + r.join(' · ') + '</div>';
+  const s = wstats(w);
+  const parts = [
+    statPart('УРОН', Math.round(s.dmg * 10) / 10),
+    statPart('ОТКАТ', s.cd.toFixed(2) + 'с'),
+    statPart('ПЛОЩАДЬ', '×' + Math.round(s.area * 100) / 100),
+  ];
+  if (s.count) parts.push(statPart('ШТ.', s.count));
+  if (s.speed) parts.push(statPart('СКОР.', Math.round(s.speed)));
+  if (s.dur) parts.push(statPart('ДЛИТ.', s.dur.toFixed(1) + 'с'));
+  if (s.pierce !== undefined)
+    parts.push(s.pierce >= 99 ? el('b', '', 'пробивает всё') : statPart('ПРОБИТИЕ', s.pierce));
+  if (s.crit) parts.push(statPart('КРИТ', Math.round(s.crit * 100) + '%'));
+  if (s.vamp) parts.push(el('b', '', '+' + s.vamp + ' HP за убийство'));
+  if (s.chain) parts.push(el('b', '', 'цепная молния'));
+  if (s.stun) parts.push(el('b', '', 'оглушение'));
+  if (s.burn) parts.push(el('b', '', 'поджиг'));
+  if (s.push) parts.push(el('b', '', 'выталкивает'));
+  if (w.id === 'axe' && s.explode) parts.push(statPart('ВЗРЫВ', 'R' + Math.round(95 * s.area)));
+  if (s.pull) parts.push(el('b', '', 'тянет врагов'));
+  if (s.perm) parts.push(el('b', '', 'постоянная'));
+  const wrap = el('div', 'tStat');
+  parts.forEach((n, i) => {
+    if (i) wrap.append(' · ');
+    wrap.append(n);
+  });
+  return wrap;
 }
 function tipW(w) {
   const def = WEAPONS[w.id];
@@ -94,21 +106,19 @@ function tipW(w) {
     tag = 'ОРУЖИЕ · УР. ' + w.lvl + '/8' + mk;
     desc = def.d;
   }
-  return (
-    '<div class="tName">' +
-    icon +
-    ' ' +
-    name +
-    '</div><div class="tTag">' +
-    tag +
-    '</div>' +
-    tipStatsW(w) +
-    '<div class="tSep"></div><div class="tDesc">' +
-    desc +
-    '</div>' +
-    (extra ? '<div class="tTag" style="margin-top:5px">' + extra + '</div>' : '') +
-    '<div class="tTag" style="margin-top:5px;opacity:.72">значения уже включают пассивки, МОДы и мета-бонусы</div>'
-  );
+  const frag = new DocumentFragment();
+  frag.append(el('div', 'tName', icon + ' ' + name), el('div', 'tTag', tag), tipStatsW(w));
+  frag.append(el('div', 'tSep'), el('div', 'tDesc', desc));
+  if (extra) {
+    const t = el('div', 'tTag', extra);
+    t.style.marginTop = '5px';
+    frag.append(t);
+  }
+  const note = el('div', 'tTag', 'значения уже включают пассивки, МОДы и мета-бонусы');
+  note.style.marginTop = '5px';
+  note.style.opacity = '.72';
+  frag.append(note);
+  return frag;
 }
 function passiveTotals(id, lvl) {
   /* итоговый эффект пассивки на её текущем уровне */
@@ -143,66 +153,56 @@ function passiveTotals(id, lvl) {
 }
 function tipP(p) {
   const def = PASSIVES[p.id];
-  let html =
-    '<div class="tName">' +
-    def.icon +
-    ' ' +
-    def.name +
-    '</div>' +
-    '<div class="tTag">ПАССИВ · УР. ' +
-    p.lvl +
-    '/' +
-    def.max +
-    '</div>';
+  const frag = new DocumentFragment();
+  frag.append(el('div', 'tName', def.icon + ' ' + def.name));
+  frag.append(el('div', 'tTag', 'ПАССИВ · УР. ' + p.lvl + '/' + def.max));
   const t = passiveTotals(p.id, p.lvl);
   if (t) {
-    html +=
-      '<div class="tStat">итог сейчас: <b>' +
-      t[0] +
-      '</b></div>' +
-      (p.lvl >= def.max
-        ? '<div class="tTag">максимальный уровень</div>'
-        : '<div class="tStat">след. ур.: <b>' + t[1] + '</b></div>');
+    const now = el('div', 'tStat');
+    now.append('итог сейчас: ', el('b', '', t[0]));
+    frag.append(now);
+    if (p.lvl >= def.max) frag.append(el('div', 'tTag', 'максимальный уровень'));
+    else {
+      const next = el('div', 'tStat');
+      next.append('след. ур.: ', el('b', '', t[1]));
+      frag.append(next);
+    }
   }
-  html += '<div class="tSep"></div><div class="tDesc">' + def.d + '</div>';
+  frag.append(el('div', 'tSep'), el('div', 'tDesc', def.d));
   if (p.id === 'spag') {
     /* живые числа текущей угрозы (весь стак: ТЕХДОЛГ + спаг) */
     const th = threat();
-    html +=
-      '<div class="tStat">сейчас: спавн <b>×' +
-      th.cnt.toFixed(2) +
-      '</b> · HP <b>×' +
-      th.hp.toFixed(2) +
-      '</b> · скорость <b>×' +
-      th.spd.toFixed(2) +
-      '</b> · лут <b>×' +
-      rew().toFixed(2) +
-      '</b></div>';
+    const live = el('div', 'tStat');
+    live.append(
+      'сейчас: спавн ',
+      el('b', '', '×' + th.cnt.toFixed(2)),
+      ' · HP ',
+      el('b', '', '×' + th.hp.toFixed(2)),
+      ' · скорость ',
+      el('b', '', '×' + th.spd.toFixed(2)),
+      ' · лут ',
+      el('b', '', '×' + rew().toFixed(2))
+    );
+    frag.append(live);
   }
-  return html;
+  return frag;
 }
 function tipAbs(id, kind) {
   const def = kind === 'p' ? PASSIVES[id] : WEAPONS[id];
-  return (
-    '<div class="tName">' +
-    def.icon +
-    ' ' +
-    def.name +
-    '</div>' +
-    '<div class="tTag">ПОГЛОЩЕНО ГИПЕР-СЛИЯНИЕМ</div>' +
-    '<div class="tSep"></div><div class="tDesc">слот освобождён, МОДы перешли гипер-форме</div>'
-  );
+  const frag = new DocumentFragment();
+  frag.append(el('div', 'tName', def.icon + ' ' + def.name));
+  frag.append(el('div', 'tTag', 'ПОГЛОЩЕНО ГИПЕР-СЛИЯНИЕМ'));
+  frag.append(el('div', 'tSep'), el('div', 'tDesc', 'слот освобождён, МОДы перешли гипер-форме'));
+  return frag;
 }
 /* общие фабрики иконок — один источник для HUD (buildIcons) и паузы (pauseGame) */
 export function mkWIcon(w) {
   const d = document.createElement('div');
   d.className = 'wIco' + (w.hyper ? ' hyper' : w.ev ? ' evo' : '') + (w.lvl >= 8 ? ' max' : '');
-  d.innerHTML =
-    (w.hyper ? HYPERS[w.id].icon : w.ev ? WEAPONS[w.id].evo.icon : WEAPONS[w.id].icon) +
-    '<span class="lv">' +
-    w.lvl +
-    (w.mk ? '+' + w.mk : '') +
-    '</span>';
+  d.append(
+    (w.hyper ? HYPERS[w.id].icon : w.ev ? WEAPONS[w.id].evo.icon : WEAPONS[w.id].icon),
+    el('span', 'lv', w.lvl + (w.mk ? '+' + w.mk : ''))
+  );
   bindTip(
     d,
     () => tipW(w),
@@ -213,14 +213,14 @@ export function mkWIcon(w) {
 export function mkPIcon(p) {
   const d = document.createElement('div');
   d.className = 'wIco';
-  d.innerHTML = PASSIVES[p.id].icon + '<span class="lv">' + p.lvl + '</span>';
+  d.append(PASSIVES[p.id].icon, el('span', 'lv', p.lvl));
   bindTip(d, () => tipP(p));
   return d;
 }
 export function mkAbsIcon(id, kind) {
   const d = document.createElement('div');
   d.className = 'wIco abs';
-  d.innerHTML = (kind === 'p' ? PASSIVES[id] : WEAPONS[id]).icon + '<span class="lv">✦</span>';
+  d.append((kind === 'p' ? PASSIVES[id] : WEAPONS[id]).icon, el('span', 'lv', '✦'));
   bindTip(d, () => tipAbs(id, kind));
   return d;
 }

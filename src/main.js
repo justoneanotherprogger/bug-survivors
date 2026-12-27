@@ -1,6 +1,6 @@
 'use strict';
 
-import { $, clamp, fmt, fmtT } from './core/utils.js';
+import { $, clamp, el, fmt, fmtT } from './core/utils.js';
 import { save, saveGame } from './core/save.js';
 import { S, P, run, cam } from './core/state.js';
 import { sfx } from './core/audio.js';
@@ -148,34 +148,31 @@ function endRun(win, quit) {
   $('goTitle').textContent = win ? 'СБРОС ПРОИЗОШЁЛ!' : 'АГЕНТ ПАЛ';
   $('goTitle').style.color = win ? 'var(--grn)' : 'var(--red)';
   $('goSub').textContent = win ? 'легион багов отступил... пока что' : 'баги празднуют. до следующего деплоя';
-  $('goStats').innerHTML =
-    goRow('ВРЕМЯ', fmtT(run.t)) +
-    goRow('УРОВЕНЬ', P.lvl) +
-    goRow('УБИЙСТВ', fmt(run.kills)) +
-    goRow('ОПЫТА', fmt(run.xpTotal)) +
-    goRow('КАРТА', run.stage.name);
+  $('goStats').replaceChildren(
+    goRow('ВРЕМЯ', fmtT(run.t)),
+    goRow('УРОВЕНЬ', P.lvl),
+    goRow('УБИЙСТВ', fmt(run.kills)),
+    goRow('ОПЫТА', fmt(run.xpTotal)),
+    goRow('КАРТА', run.stage.name)
+  );
   $('goRewards').textContent =
     '+' +
     fmt(got) +
     ' монет' +
     (greed > 1 ? ' (жадность ×' + greed.toFixed(1) + ')' : ''); /* ◉ рисует .coinsTag::before — вручную не дублируем */
-  $('goAch').innerHTML = newAch.length
-    ? '<div class="goAchT">ПОЛУЧЕННЫЕ ДОСТИЖЕНИЯ</div>' +
-      newAch
-        .map(
-          x =>
-            '<div class="r"><span>🏆 ' +
-            x.name +
-            (x.extra || '') +
-            '<i>' +
-            x.d +
-            '</i></span><span>◉ +' +
-            x.r +
-            '</span></div>'
-        )
-        .join('')
-    : '';
-  $('goAch').style.display = newAch.length ? '' : 'none';
+  const goAch = $('goAch');
+  goAch.replaceChildren();
+  goAch.style.display = newAch.length ? '' : 'none';
+  if (newAch.length) {
+    goAch.append(el('div', 'goAchT', 'ПОЛУЧЕННЫЕ ДОСТИЖЕНИЯ'));
+    for (const x of newAch) {
+      const row = el('div', 'r');
+      const left = el('span');
+      left.append('🏆 ' + x.name + (x.extra || ''), el('i', '', x.d));
+      row.append(left, el('span', '', '◉ +' + x.r));
+      goAch.append(row);
+    }
+  }
   $('gameover').classList.remove('hidden');
   sfx(win ? 'chest' : 'boss');
 }
@@ -193,8 +190,12 @@ function pauseGame() {
   for (const p of P.passives) pRow.appendChild(mkPIcon(p));
   for (const id in P.absorbed) pRow.appendChild(mkAbsIcon(id, 'p'));
   for (const id in P.usedW) pRow.appendChild(mkAbsIcon(id, 'w'));
-  if (!P.passives.length && !Object.keys(P.absorbed).length && !Object.keys(P.usedW).length)
-    pRow.innerHTML = '<span style="color:var(--mut);font-size:12px">пассивов пока нет</span>';
+  if (!P.passives.length && !Object.keys(P.absorbed).length && !Object.keys(P.usedW).length) {
+    const none = el('span', '', 'пассивов пока нет');
+    none.style.color = 'var(--mut)';
+    none.style.fontSize = '12px';
+    pRow.append(none);
+  }
   pb.appendChild(wRow);
   pb.appendChild(pRow);
   $('pauseModal').classList.remove('hidden');
@@ -235,8 +236,8 @@ function openLevelup() {
       desc = c.to === 1 ? def.d : lvDesc(c.id, c.to);
       tag =
         c.to === 1
-          ? '<span class="tNew">НОВОЕ ОРУЖИЕ</span>'
-          : '<span class="tUp">УР. ' + (c.to - 1) + ' → ' + c.to + '</span>';
+          ? el('span', 'tNew', 'НОВОЕ ОРУЖИЕ')
+          : el('span', 'tUp', 'УР. ' + (c.to - 1) + ' → ' + c.to);
     } else if (c.type === 'p') {
       const def = PASSIVES[c.id];
       icon = def.icon;
@@ -244,8 +245,8 @@ function openLevelup() {
       desc = def.d;
       tag =
         c.to === 1
-          ? '<span class="tNew">НОВЫЙ ПАССИВ</span>'
-          : '<span class="tUp">УР. ' + (c.to - 1) + ' → ' + c.to + '</span>';
+          ? el('span', 'tNew', 'НОВЫЙ ПАССИВ')
+          : el('span', 'tUp', 'УР. ' + (c.to - 1) + ' → ' + c.to);
     } else if (c.type === 'mod') {
       const w = P.weapons.find(x => x.id === c.id),
         def = WEAPONS[c.id];
@@ -253,20 +254,17 @@ function openLevelup() {
       icon = w && w.hyper ? HYPERS[c.id].icon : w && w.ev ? def.evo.icon : def.icon;
       name = 'МОД · ' + nm;
       desc = MODTXT[KEYSTATS[c.id]];
-      tag = '<span class="tMod">МОДИФИКАЦИЯ ×' + c.to + '</span>';
+      tag = el('span', 'tMod', 'МОДИФИКАЦИЯ ×' + c.to);
     }
-    d.innerHTML =
-      '<div class="cKey">' +
-      (i + 1) +
-      '</div><div class="cIcon">' +
-      icon +
-      '</div><div class="cName">' +
-      name +
-      '</div><div class="cTag">' +
-      tag +
-      '</div><div class="cDesc">' +
-      desc +
-      '</div>';
+    const cTag = el('div', 'cTag');
+    cTag.append(tag);
+    d.append(
+      el('div', 'cKey', i + 1),
+      el('div', 'cIcon', icon),
+      el('div', 'cName', name),
+      cTag,
+      el('div', 'cDesc', desc)
+    );
     d.onclick = () => chooseLevel(i);
     box.appendChild(d);
   });
@@ -321,6 +319,20 @@ $('lvlAutoTgl').onclick = () => {
 /* приоритет: эволюция (мерж оружия+пассивки) → гипер (мерж ДВУХ эволюций) → апгрейды (окно) + случайный СПАГЕТТИ-КОД → монеты (тост без паузы).
    СПАГЕТТИ-КОД добывается ТОЛЬКО здесь: шанс растёт с числом убийств (чем больше фармишь — тем выше шанс, что они станут сильнее), слоты пассивок не занимает */
 let chestEvo = null;
+/* строка сундука: <div class="chestItem"><span class="ci">icon</span><div><div>head</div><div class="cd">cd</div></div></div> */
+function chestItem(cls, icon, head, cd) {
+  const row = el('div', cls);
+  row.append(el('span', 'ci', icon));
+  const body = el('div');
+  body.append(head, el('div', 'cd', cd));
+  row.append(body);
+  return row;
+}
+function amber(text) {
+  const n = el('span', '', text);
+  n.style.color = 'var(--amb)';
+  return n;
+}
 function openEvoModal(c) {
   S.appState = 'chest';
   chestEvo = c;
@@ -329,47 +341,34 @@ function openEvoModal(c) {
     const def = WEAPONS[c.w.id],
       e = def.evo,
       pd = PASSIVES[e.need];
-    $('chestTitle').innerHTML = '⚗️ СЛИЯНИЕ!';
-    items.innerHTML =
-      '<div class="chestItem"><span class="ci">' +
-      def.icon +
-      '</span><div><div>' +
-      def.name +
-      ' <span style="color:var(--amb)">УР. МАКС</span> + ' +
-      pd.icon +
-      ' ' +
-      pd.name +
-      ' <span style="color:var(--amb)">МАКС</span></div>' +
-      '<div class="cd">пассивка поглощается — её эффект останется навсегда, а слот освободится под новую. МОДы оружия сохраняются</div></div></div>' +
-      '<div class="chestItem evo"><span class="ci">' +
-      e.icon +
-      '</span><div><div>ЭВОЛЮЦИЯ: ' +
-      e.name +
-      '</div><div class="cd">' +
-      e.d +
-      '</div></div></div>';
+    $('chestTitle').textContent = '⚗️ СЛИЯНИЕ!';
+    const head1 = el('div');
+    head1.append(def.name + ' ', amber('УР. МАКС'), ' + ' + pd.icon + ' ' + pd.name + ' ', amber('МАКС'));
+    const head2 = el('div', '', 'ЭВОЛЮЦИЯ: ' + e.name);
+    items.replaceChildren(
+      chestItem(
+        'chestItem',
+        def.icon,
+        head1,
+        'пассивка поглощается — её эффект останется навсегда, а слот освободится под новую. МОДы оружия сохраняются'
+      ),
+      chestItem('chestItem evo', e.icon, head2, e.d)
+    );
   } else {
     const h = HYPERS[c.w.id],
       uw = WEAPONS[c.u.id],
       e = WEAPONS[c.w.id].evo,
       ue = uw.evo;
-    $('chestTitle').innerHTML = '⚗️ ГИПЕР-СЛИЯНИЕ!';
-    items.innerHTML =
-      '<div class="chestItem"><span class="ci">' +
-      e.icon +
-      '</span><div><div>' +
-      e.name +
-      ' + ' +
-      ue.name +
-      '</div>' +
-      '<div class="cd">фиксированная пара: обе старые атаки заменяются новой гипер-атакой, слот партнёра освободится, МОДы обеих эволюций перейдут форме</div></div></div>' +
-      '<div class="chestItem evo"><span class="ci">' +
-      h.icon +
-      '</span><div><div>ГИПЕР-ФОРМА: ' +
-      h.name +
-      '</div><div class="cd">' +
-      h.d +
-      '</div></div></div>';
+    $('chestTitle').textContent = '⚗️ ГИПЕР-СЛИЯНИЕ!';
+    items.replaceChildren(
+      chestItem(
+        'chestItem',
+        e.icon,
+        el('div', '', e.name + ' + ' + ue.name),
+        'фиксированная пара: обе старые атаки заменяются новой гипер-атакой, слот партнёра освободится, МОДы обеих эволюций перейдут форме'
+      ),
+      chestItem('chestItem evo', h.icon, el('div', '', 'ГИПЕР-ФОРМА: ' + h.name), h.d)
+    );
   }
   $('chestOk').textContent = 'СЛИТЬ';
   $('chestNo').classList.remove('hidden');
@@ -387,54 +386,33 @@ function openChest() {
   if (r.mode === 'coins') return;
   chestEvo = null;
   S.appState = 'chest';
-  $('chestTitle').innerHTML = '🎁 СУНДУК';
+  $('chestTitle').textContent = '🎁 СУНДУК';
   const items = $('chestItems');
   items.replaceChildren();
   if (r.spagHit) {
     const sl = P.passives.find(p => p.id === 'spag');
-    const d = document.createElement('div');
-    d.className = 'chestItem evo';
-    d.innerHTML =
-      '<span class="ci">🍝</span><div><div>СПАГЕТТИ-КОД → УР. ' +
-      sl.lvl +
-      ' <span style="color:var(--amb)">(ИЗ СУНДУКА)</span></div><div class="cd">' +
-      PASSIVES.spag.d +
-      '</div></div>';
-    items.appendChild(d);
+    const head = el('div');
+    head.append('СПАГЕТТИ-КОД → УР. ' + sl.lvl + ' ', amber('(ИЗ СУНДУКА)'));
+    items.append(chestItem('chestItem evo', '🍝', head, PASSIVES.spag.d));
   }
   for (const rw of r.rewards) {
-    const d = document.createElement('div');
     if (rw.w) {
-      d.className = 'chestItem';
-      d.innerHTML =
-        '<span class="ci">' +
-        WEAPONS[rw.w.id].icon +
-        '</span><div><div>' +
-        WEAPONS[rw.w.id].name +
-        ' → УР. ' +
-        rw.w.lvl +
-        '</div><div class="cd">' +
-        lvDesc(rw.w.id, rw.w.lvl) +
-        '</div></div>';
+      const def = WEAPONS[rw.w.id];
+      items.append(
+        chestItem('chestItem', def.icon, el('div', '', def.name + ' → УР. ' + rw.w.lvl), lvDesc(rw.w.id, rw.w.lvl))
+      );
     } else {
-      d.className = 'chestItem';
-      d.innerHTML =
-        '<span class="ci">' +
-        PASSIVES[rw.p.id].icon +
-        '</span><div><div>' +
-        PASSIVES[rw.p.id].name +
-        ' → УР. ' +
-        rw.p.lvl +
-        '</div><div class="cd">' +
-        PASSIVES[rw.p.id].d +
-        '</div></div>';
+      const def = PASSIVES[rw.p.id];
+      items.append(
+        chestItem('chestItem', def.icon, el('div', '', def.name + ' → УР. ' + rw.p.lvl), def.d)
+      );
     }
-    items.appendChild(d);
   }
-  const dc = document.createElement('div');
-  dc.className = 'chestItem';
-  dc.innerHTML = '<span class="ci">💰</span><div><div>+' + r.coins + ' монет</div></div>';
-  items.appendChild(dc);
+  const dc = el('div', 'chestItem');
+  const dcBody = el('div');
+  dcBody.append(el('div', '', '+' + r.coins + ' монет'));
+  dc.append(el('span', 'ci', '💰'), dcBody);
+  items.append(dc);
   $('chestOk').textContent = 'ЗАБРАТЬ';
   $('chestNo').classList.add('hidden');
   $('chestHint').classList.remove('hidden');
@@ -641,7 +619,9 @@ try {
     sessionStorage.removeItem('bsResetToast');
     toast('ПРОГРЕСС СБРОШЕН', 'red');
   }
-} catch (e) {}
+} catch (e) {
+  console.warn('sessionStorage недоступен — тост о сбросе пропущен:', e);
+}
 requestAnimationFrame(frame);
 
 /* debug handle (для тестов) */
