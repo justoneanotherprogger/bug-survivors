@@ -184,7 +184,7 @@ function pauseGame() {
   S.appState = 'pause';
   hideTip();
   const pb = $('pauseBuild');
-  pb.innerHTML = '';
+  pb.replaceChildren();
   const wRow = document.createElement('div');
   wRow.className = 'iconRow';
   for (const w of P.weapons) wRow.appendChild(mkWIcon(w));
@@ -223,7 +223,7 @@ function openLevelup() {
   $('lvlAutoHint').classList.toggle('hidden', !hasMods);
   $('lvlAutoTgl').classList.toggle('on', !!save.set.automod);
   const box = $('lvlCards');
-  box.innerHTML = '';
+  box.replaceChildren();
   lvlChoices.forEach((c, i) => {
     const d = document.createElement('div');
     d.className = 'lcard';
@@ -389,7 +389,7 @@ function openChest() {
   S.appState = 'chest';
   $('chestTitle').innerHTML = '🎁 СУНДУК';
   const items = $('chestItems');
-  items.innerHTML = '';
+  items.replaceChildren();
   if (r.spagHit) {
     const sl = P.passives.find(p => p.id === 'spag');
     const d = document.createElement('div');

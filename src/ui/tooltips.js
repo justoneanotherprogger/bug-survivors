@@ -226,10 +226,10 @@ export function mkAbsIcon(id, kind) {
 }
 export function buildIcons() {
   const wi = $('weaponIcons');
-  wi.innerHTML = '';
+  wi.replaceChildren();
   for (const w of P.weapons) wi.appendChild(mkWIcon(w));
   const pi = $('passiveIcons');
-  pi.innerHTML = '';
+  pi.replaceChildren();
   for (const p of P.passives) pi.appendChild(mkPIcon(p));
   for (const id in P.absorbed) pi.appendChild(mkAbsIcon(id, 'p'));
   for (const id in P.usedW) pi.appendChild(mkAbsIcon(id, 'w'));

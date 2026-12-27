@@ -98,7 +98,7 @@ function growTxt(c) {
 }
 function renderCharGrid() {
   const g = $('charGrid');
-  g.innerHTML = '';
+  g.replaceChildren();
   for (const c of CHARS) {
     const un = charUnlocked(c);
     const d = document.createElement('div');
@@ -161,7 +161,7 @@ function renderStageGrid() {
     '</b> · ' +
     (ac.weapon ? WEAPONS[ac.weapon].icon + ' ' + WEAPONS[ac.weapon].name : 'соберёт сам');
   const g = $('stageGrid');
-  g.innerHTML = '';
+  g.replaceChildren();
   for (const s of STAGES) {
     let un = save.stages[s.id];
     if (!un && s.unlockAch && save.ach[s.unlockAch]) {
@@ -233,7 +233,7 @@ function updateStagePanel() {
 }
 function renderShop() {
   const g = $('shopGrid');
-  g.innerHTML = '';
+  g.replaceChildren();
   $('shopCoins').textContent = fmt(save.coins);
   for (const m of META) {
     const lv = save.meta[m.id];
@@ -293,7 +293,7 @@ function renderShop() {
 }
 function renderCodex() {
   const g = $('codexGrid');
-  g.innerHTML = '';
+  g.replaceChildren();
   /* в кодекс попадает только УВИДЕННОЕ: оружие — если разблокировано в пуле
      или это стартовое оружие открытого агента; пассивки — если разблокированы.
      Скрытое не занимает место в сетке, итог — счётчиком в шапке */
@@ -368,7 +368,7 @@ function renderCodex() {
 }
 function renderAch() {
   const g = $('achGrid');
-  g.innerHTML = '';
+  g.replaceChildren();
   const done = ACH.filter(a => save.ach[a.id]).length;
   $('achProgress').textContent = 'открыто: ' + done + ' / ' + ACH.length;
   for (const a of ACH) {
