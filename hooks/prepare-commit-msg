@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Добавляет трейлер AI-коллаборации в сообщение коммита.
+# Amend/rebase (source=commit) не трогает — иначе дубли.
+f="$1"
+[ "$2" = "commit" ] && exit 0
+grep -qi "^Co-authored-by: Hermes" "$f" && exit 0
+git interpret-trailers --in-place --trailer "Co-authored-by: Hermes <hermes@nousresearch.com>" "$f"
