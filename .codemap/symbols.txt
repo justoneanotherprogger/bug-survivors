@@ -1,8 +1,5 @@
 fn	$	src/core/utils.js:1	*export
 fn	DEFSAVE	src/core/save.js:3	*export
-fn	__hookProbe	src/core/probe.js:1	*export
-fn	__hookProbe2	src/core/probe.js:2	*export
-fn	__hookProbe3	src/core/probe.js:3	*export
 fn	ac	src/core/audio.js:6
 fn	addCoins	src/combat/world.js:354
 fn	aimFor	src/combat/hypers.js:755
