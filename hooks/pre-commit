@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# codemap hook: регенерирует .codemap/ и подмешивает её в коммит.
+# Ставится codemap'ом рядом с картой (.codemap/hooks/pre-commit) и подключается
+# через: git config core.hooksPath .codemap/hooks
+# Fail-soft: любые проблемы — warn и пропуск, коммит никогда не блокируем.
+cm="$(command -v codemap || true)"
+if [ -z "$cm" ] && [ -x "/home/strateg/projects/codemap/codemap.py" ]; then
+  cm="/home/strateg/projects/codemap/codemap.py"
+fi
+if [ -z "$cm" ]; then
+  echo "codemap: генератор не найден — карта не обновлена" >&2
+  exit 0
+fi
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+"$cm" "$root" >/dev/null 2>&1 || {
+  echo "codemap: сбой генерации — карта не обновлена" >&2
+  exit 0
+}
+git add .codemap 2>/dev/null || true
+exit 0
