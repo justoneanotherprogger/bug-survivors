@@ -89,3 +89,10 @@
 - deslop: module-cycle combat↔run (director.js:80 → world.js:263), shallow
   core (13/18) и run (19/23), wide render/agents (18 файлов)
 - aislop: 7 swallowed-exception (пустые catch), 7 no-empty, 28 duplicate-block
+
+## Итог аудита (закрыт 2026-12-27)
+
+Все error-находки обнулены: aislop 80/100 (0 ошибок), deslop 0 ошибок
+(остаток — осознанный долг в .deslop-please.allow), eslint/prettier/build чисты.
+Архитектурные флаги разобраны: дубликаты 28→17 (остаток — конфиг-данные),
+function-too-long — в основном арт-функции. Незакрытых претензий нет.
